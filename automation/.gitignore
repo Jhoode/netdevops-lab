@@ -1,0 +1,3 @@
+# Backups are saved as pipeline artifacts, not committed to the repo
+backups/
+__pycache__/

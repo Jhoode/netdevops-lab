@@ -1,0 +1,67 @@
+# Stages run in order; jobs in the same stage run at the same time.
+
+stages:
+  - build
+  - test
+  - deploy
+
+build-job:
+  stage: build
+  script:
+    - echo "Hello from GitLab CI!"
+    - echo "Building the project..."
+    - mkdir output
+    - echo "This file was made by the pipeline" > output/result.txt
+  artifacts:
+    paths:
+      - output/
+
+test-job:
+  stage: test
+  script:
+    - echo "Running tests..."
+    - cat output/result.txt
+    - test -f output/result.txt
+
+# Tests the Python calculator (runs only on the runner, never on the website)
+python-tests:
+  stage: test
+  image: python:3.12
+  script:
+    - pip install pytest
+    - pytest -v --junitxml=python-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: python-report.xml
+
+# NEW: tests the JavaScript calculator that the website uses
+js-tests:
+  stage: test
+  image: node:22             # a computer with Node.js (JavaScript outside the browser)
+  script:
+    - node --version
+    - node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=js-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: js-report.xml
+
+# Publishes the website. Only runs if ALL test jobs above passed.
+pages:
+  stage: deploy
+  script:
+    - mkdir public
+    - cp index.html calculator.js public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy-job:
+  stage: deploy
+  script:
+    - echo "Deploying... (nothing real yet, this is practice)"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

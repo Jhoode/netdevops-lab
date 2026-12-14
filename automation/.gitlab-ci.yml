@@ -1,0 +1,24 @@
+# Lab 3: back up the GNS3 lab routers from a GitLab pipeline.
+#
+# This job runs on YOUR GitLab Runner (on your Windows PC), not GitLab's
+# cloud runners, because only your PC can reach the lab (192.168.38.x).
+# The "tags" line is what sends the job to your runner.
+#
+# NET_USER and NET_PASSWORD come from Settings > CI/CD > Variables.
+
+stages:
+  - backup
+
+backup-configs:
+  stage: backup
+  tags:
+    - gns3-lab               # must match the tag you gave your runner
+  script:
+    - python --version
+    - python -m pip install --quiet netmiko
+    - python backup.py       # exits with an error if any router fails -> red pipeline
+  artifacts:
+    when: always             # keep the report even when a router is down
+    paths:
+      - backups/
+    expire_in: 30 days

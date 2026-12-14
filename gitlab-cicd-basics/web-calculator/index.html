@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My GitLab Calculator</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f1fb;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      margin: 0;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 360px;
+    }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.sub { color: #666; margin: 0 0 20px; font-size: 14px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 18px;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    button {
+      font-size: 22px;
+      padding: 12px 0;
+      border: none;
+      border-radius: 8px;
+      background: #6b4fbb;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #553c9a; }
+    #result {
+      margin-top: 18px;
+      font-size: 24px;
+      font-weight: bold;
+      min-height: 30px;
+    }
+    #result.error { color: #c0392b; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Calculator</h1>
+    <p class="sub">Tested and deployed by my GitLab pipeline. Built by Jude Omo-Ojugo.</p>
+
+    <input id="a" type="number" placeholder="First number">
+    <input id="b" type="number" placeholder="Second number">
+
+    <div class="buttons">
+      <button onclick="calculate('+')">+</button>
+      <button onclick="calculate('-')">−</button>
+      <button onclick="calculate('*')">×</button>
+      <button onclick="calculate('/')">÷</button>
+      <button onclick="calculate('^')">^</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script src="calculator.js"></script>
+  <script>
+    function calculate(op) {
+      const out = document.getElementById("result");
+      const a = parseFloat(document.getElementById("a").value);
+      const b = parseFloat(document.getElementById("b").value);
+      out.className = "";
+
+      if (isNaN(a) || isNaN(b)) {
+        out.className = "error";
+        out.textContent = "Please enter two numbers";
+        return;
+      }
+
+      try {
+        let answer;
+        if (op === "+") answer = add(a, b);
+        if (op === "-") answer = subtract(a, b);
+        if (op === "*") answer = multiply(a, b);
+        if (op === "/") answer = divide(a, b);
+        if (op === "^") answer = power(a, b);
+        out.textContent = "= " + answer;
+      } catch (err) {
+        out.className = "error";
+        out.textContent = err.message;
+      }
+    }
+  </script>
+</body>
+</html>
